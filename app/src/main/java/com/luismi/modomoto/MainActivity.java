@@ -160,7 +160,7 @@ public class MainActivity extends Activity implements LocationListener {
     }
     void card(View v) {
         GradientDrawable g = new GradientDrawable();
-        g.setColor(0x1AFFFFFF); g.setStroke(dp(1), 0x2EFFFFFF); g.setCornerRadius(dp(24));
+        g.setColor(0x14FFFFFF); g.setStroke(dp(1), 0x24FFFFFF); g.setCornerRadius(dp(28));
         v.setBackground(g);
     }
     TextView bigBtn(String label, Runnable action) {
@@ -418,7 +418,7 @@ public class MainActivity extends Activity implements LocationListener {
                         p.setColor((x + y) % 2 == 0 ? 0xFF232326 : 0xFF0C0C0E);
                         cv.drawRect(x * cell, y * cell, (x + 1) * cell, (y + 1) * cell, p);
                     }
-                p.setColor(0xCCFF2D20);
+                p.setColor(0x99FF2D20);
                 cv.drawRect(0, b.height() * 0.88f, b.width(), b.height() * 0.90f, p);
                 return;
             }
@@ -435,7 +435,7 @@ public class MainActivity extends Activity implements LocationListener {
                 cv.drawPath(path, p);
             }
             // linea roja de velocidad
-            p.setColor(0xCCFF2D20);
+            p.setColor(0x99FF2D20);
             Path red = new Path();
             red.moveTo(0, b.bottom * 0.92f);
             red.lineTo(b.width(), b.bottom * 0.78f);
