@@ -1,4 +1,8 @@
 package com.luismi.modomoto;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
 import android.graphics.*;
@@ -19,6 +23,21 @@ public class BubbleService extends Service implements LocationListener {
     @Override public void onCreate() {
         super.onCreate();
         if (!Settings.canDrawOverlays(this)) { stopSelf(); return; }
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(new NotificationChannel(
+            "myoneride", "MyOneRide en uso", NotificationManager.IMPORTANCE_LOW));
+        Intent open = new Intent(this, MainActivity.class)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        PendingIntent pi = PendingIntent.getActivity(this, 0, open,
+            PendingIntent.FLAG_IMMUTABLE);
+        Notification n = new Notification.Builder(this, "myoneride")
+            .setContentTitle("MyOneRide en uso")
+            .setContentText("Burbuja de velocidad activa. Mantén presionada la burbuja para cerrarla.")
+            .setSmallIcon(android.R.drawable.ic_dialog_map)
+            .setContentIntent(pi)
+            .setOngoing(true)
+            .build();
+        startForeground(7, n);
         wm = getSystemService(WindowManager.class);
         bubble = new TextView(this);
         bubble.setText("0\nkm/h");
@@ -81,6 +100,7 @@ public class BubbleService extends Service implements LocationListener {
     @Override public void onProviderDisabled(String p) { }
 
     @Override public void onDestroy() {
+        stopForeground(true);
         try { getSystemService(LocationManager.class).removeUpdates(this); } catch (Exception e) { }
         if (bubble != null) try { wm.removeView(bubble); } catch (Exception e) { }
         super.onDestroy();
