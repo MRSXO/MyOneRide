@@ -5,6 +5,8 @@
   <uses-permission android:name="android.permission.READ_CONTACTS"/>
   <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <application android:label="MyOneRide" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Material.NoActionBar">
     <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait"
       android:configChanges="orientation|screenSize|keyboardHidden">
@@ -13,6 +15,6 @@
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
     </activity>
-  <service android:name=".BubbleService" android:exported="false"/>
+  <service android:name=".BubbleService" android:exported="false" android:foregroundServiceType="location"/>
   </application>
 </manifest>
