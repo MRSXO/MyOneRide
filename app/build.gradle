@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.luismi.modomoto'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.luismi.modomoto'
+        minSdk 24
+        targetSdk 34
+        versionCode 9
+        versionName '9.0'
+    }
+}
