@@ -21,8 +21,8 @@ public class BubbleService extends Service implements LocationListener {
         if (!Settings.canDrawOverlays(this)) { stopSelf(); return; }
         wm = getSystemService(WindowManager.class);
         bubble = new TextView(this);
-        bubble.setText("0");
-        bubble.setTextSize(20);
+        bubble.setText("0\nkm/h");
+        bubble.setTextSize(19); bubble.setLineSpacing(0, 0.85f);
         bubble.setTextColor(Color.WHITE);
         bubble.setTypeface(Typeface.DEFAULT_BOLD);
         bubble.setGravity(Gravity.CENTER);
@@ -73,7 +73,7 @@ public class BubbleService extends Service implements LocationListener {
 
     @Override public void onLocationChanged(Location loc) {
         int kmh = Math.round(loc.getSpeed() * 3.6f);
-        bubble.setText(String.valueOf(kmh));
+        bubble.setText(kmh + "\nkm/h");
         bubble.setTextColor(kmh > 80 ? 0xFFFF453A : Color.WHITE);
     }
     @Override public void onStatusChanged(String p, int s, Bundle e) { }
