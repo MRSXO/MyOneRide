@@ -29,6 +29,11 @@ public class MainActivity extends Activity implements LocationListener {
     TextView updateBanner;
     LinearLayout importantRow;
     String updateUrl;
+    TextView routeBtn, routeInfo;
+    boolean recording;
+    long routeStart;
+    double routeMeters;
+    int routeMax;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -78,6 +83,17 @@ public class MainActivity extends Activity implements LocationListener {
         updateBanner.setVisibility(View.GONE);
         updateBanner.setOnClickListener(v -> downloadUpdate());
         page.addView(updateBanner);
+
+        page.addView(header("Mi ruta"));
+        routeInfo = text("", 15);
+        routeInfo.setTextColor(0xFFAEAEB2);
+        page.addView(routeInfo);
+        LinearLayout routeRow = row();
+        routeBtn = bigBtn("▶ Iniciar ruta", this::toggleRoute);
+        routeRow.addView(routeBtn, lp());
+        routeRow.addView(bigBtn("Ver rutas guardadas", this::showRoutes), lp());
+        page.addView(routeRow);
+        updateRouteInfo();
 
         page.addView(header("Mis apps importantes"));
         importantRow = row();
@@ -221,12 +237,15 @@ public class MainActivity extends Activity implements LocationListener {
             float d = last.distanceTo(loc);
             if (d > 3 && d < 200) {
                 tripMeters += d;
+                if (recording) routeMeters += d;
                 prefs.edit().putFloat("km_" + today, (float) (tripMeters / 1000)).apply();
                 updateTrip();
             }
         }
         last = loc;
         int kmh = Math.round(loc.getSpeed() * 3.6f);
+        if (recording && kmh > routeMax) routeMax = kmh;
+        if (recording) updateRouteInfo();
         speed.setText(String.valueOf(kmh));
         speed.setTextColor(kmh > 80 ? 0xFFFF453A : Color.WHITE);
     }
@@ -525,4 +544,50 @@ public class MainActivity extends Activity implements LocationListener {
             } catch (Exception e) { }
         }).start();
     }
+    void toggleRoute() {
+        if (!recording) {
+            recording = true;
+            routeStart = System.currentTimeMillis();
+            routeMeters = 0;
+            routeMax = 0;
+            routeBtn.setText("⏹ Terminar ruta");
+            toast("Ruta iniciada");
+        } else {
+            recording = false;
+            long mins = Math.max(1, (System.currentTimeMillis() - routeStart) / 60000);
+            String fecha = new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(new Date(routeStart));
+            String entry = String.format(Locale.US, "%s · %.1f km · %d min · máx %d km/h",
+                fecha, routeMeters / 1000, mins, routeMax);
+            String saved = prefs.getString("routes", "");
+            prefs.edit().putString("routes", entry + (saved.isEmpty() ? "" : "\n" + saved)).apply();
+            routeBtn.setText("▶ Iniciar ruta");
+            toast("Ruta guardada: " + entry);
+        }
+        updateRouteInfo();
+    }
+
+    void updateRouteInfo() {
+        if (routeInfo == null) return;
+        if (recording) {
+            long mins = (System.currentTimeMillis() - routeStart) / 60000;
+            routeInfo.setText(String.format(Locale.US,
+                "Grabando: %.1f km · %d min · máx %d km/h", routeMeters / 1000, mins, routeMax));
+        } else {
+            String saved = prefs.getString("routes", "");
+            routeInfo.setText(saved.isEmpty() ? "Sin rutas guardadas todavía"
+                : "Última: " + saved.split("\n")[0]);
+        }
+    }
+
+    void showRoutes() {
+        String saved = prefs.getString("routes", "");
+        new AlertDialog.Builder(this).setTitle("Rutas guardadas")
+            .setMessage(saved.isEmpty() ? "Todavía no guardas ninguna ruta." : saved)
+            .setPositiveButton("Cerrar", null)
+            .setNegativeButton("Borrar todas", (d, w) -> {
+                prefs.edit().remove("routes").apply();
+                updateRouteInfo();
+            }).show();
+    }
+
 }
